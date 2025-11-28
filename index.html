@@ -1,0 +1,451 @@
+<!-- COMIGO - Full App (Fixed, single-file) -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMIGO - Full App</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+  <style>
+    /* ===== base ===== */
+    body { margin:0; padding:0; background:#090909; font-family:Arial; }
+    .box-area { background:#000; width:360px; margin:auto; margin-top:60px; padding:20px; border-radius:12px; color:#fff; }
+    .input-group input { background:#333; border:none; color:white; }
+    .btn-login, .btn-register { background:gold; border:none; width:100%; padding:10px; border-radius:6px; font-weight:bold; margin-top:10px; }
+
+    /* BERANDA */
+    header { background:#fff; position:sticky; top:0; z-index:50; }
+    .hero { height:100vh; background:url('img/bui.jpg') center/cover no-repeat; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; text-align:center; }
+    .hero .btn { background:#ffc107; padding:10px 25px; border-radius:25px; color:black; font-weight:bold; }
+
+    /* MENU */
+    .menu-section { background:#fff; text-align:center; padding:60px 20px; }
+    .menu-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:25px; max-width:1000px; margin:auto; }
+    .menu-item { background:#fafafa; padding:20px; border-radius:14px; box-shadow:0 3px 8px rgba(0,0,0,0.1); }
+    .menu-item img { width:100%; height:160px; object-fit:cover; border-radius:10px; }
+    .btn-beli { background:#25d366; color:#fff; padding:10px 20px; border-radius:6px; display:block; text-decoration:none; margin-top:10px; font-weight:bold; border:none; cursor:pointer; }
+
+    /* CHECKOUT */
+    .checkout-container { max-width:500px; margin:30px auto; background:#fff; border-radius:12px; padding-bottom:20px; }
+    .checkout-header { background:#ee4d2d; color:white; padding:15px; font-size:20px; text-align:center; border-radius:12px 12px 0 0; }
+    .section { padding:15px; border-bottom:1px solid #ddd; }
+    input, textarea, select { width:100%; padding:8px; margin-top:5px; border-radius:8px; border:1px solid #ccc; }
+    .summary { padding:15px; background:#fff7f5; border-radius:0 0 12px 12px; }
+    .summary div { display:flex; justify-content:space-between; margin:5px 0; }
+    button, .btn-wa { width:100%; padding:12px; border:none; border-radius:8px; font-size:16px; font-weight:bold; margin-top:10px; background:#ee4d2d; color:white; text-decoration:none; cursor:pointer; }
+
+    /* INFORMASI*/
+    /* keep original info style but avoid overriding body above */
+    #infoSection { background-color: #f8f5f0; color: #5a3210; text-align: center; padding:40px; }
+    #infoSection h1 { color: #6b3e26; }
+    #infoSection table { margin: 20px auto; border-collapse: collapse; width: 80%; max-width: 600px; background:#fff; border-radius:8px; padding:10px; }
+    #infoSection td { border-bottom: 1px solid #ccc; padding: 10px; text-align: left; }
+    #infoSection .status { background-color: #fff5e6; display: inline-block; padding: 10px 20px; border-radius: 10px; margin-top: 15px; font-weight: bold; }
+    .btn-custom { display: inline-block; margin-top: 25px; background-color: #8b4513; color: white; text-decoration: none; padding: 10px 25px; border-radius: 8px; border:none; cursor:pointer; }
+    .btn-custom:hover { background-color: #a0522d; }
+
+    /* small responsiveness */
+    @media (max-width:600px){
+      .box-area { width: 92%; margin-top:30px; }
+      .hero { height:60vh; padding: 20px; }
+      #infoSection table { width: 95%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginSection">
+  <div class="box-area">
+    <h2 class="text-center">Login</h2>
+    <div class="input-group mb-3"><input id="loginUsername" class="form-control" placeholder="Nama"></div>
+    <div class="input-group"><input type="password" id="loginPassword" class="form-control" placeholder="Password"></div>
+    <button class="btn-login" onclick="login()">Login</button>
+    <div class="text-center mt-2">Belum punya akun? <span style="color:gold;cursor:pointer;" onclick="showRegister()">Daftar</span></div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="registerSection" style="display:none;">
+  <div class="box-area">
+    <h2 class="text-center">Register</h2>
+    <div class="input-group mb-3"><input id="registerUsername" class="form-control" placeholder="Nama"></div>
+    <div class="input-group mb-3"><input id="registerEmail" class="form-control" placeholder="Email"></div>
+    <div class="input-group mb-3"><input type="password" id="registerPassword" class="form-control" placeholder="Password"></div>
+    <button class="btn-register" onclick="register()">Simpan Akun</button>
+    <div class="text-center mt-2">Sudah punya akun? <span style="color:gold;cursor:pointer;" onclick="showLogin()">Login</span></div>
+  </div>
+</section>
+
+<!-- BERANDA -->
+<section id="berandaSection" style="display:none;">
+  <header>
+    <nav class="navbar navbar-dark bg-dark p-3">
+      <div class="container-fluid">
+        <span class="navbar-brand">Toko COMIGO</span>
+        <button class="btn btn-warning" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Selamat Datang di Toko COMIGO</h1>
+    <p>Makanan enak dan terjangkau setiap hari</p>
+    <button class="btn" onclick="goMenu()">Lihat Menu</button>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menuSection" style="display:none;">
+  <div class="menu-section">
+    <h2>Menu Kami</h2>
+    <p>Pilih makanan dan langsung beli</p>
+
+    <div class="menu-container" id="menuContainer"></div>
+    <button class="btn btn-primary mt-3" onclick="goAddMenu()">Tambah Menu</button>
+    <button class="btn btn-secondary mt-4" onclick="goBeranda()">Kembali</button>
+  </div>
+</section>
+
+<!-- TAMBAH MENU -->
+<section id="addMenuSection" style="display:none;">
+  <div class="menu-section">
+    <h2>Tambah Menu Baru</h2>
+    <div class="container" style="max-width:400px;">
+      <label>Nama Menu</label>
+      <input id="newMenuName" class="form-control mb-2" placeholder="Contoh: Martabak Mini">
+
+      <label>Harga</label>
+      <input id="newMenuPrice" type="number" class="form-control mb-2" placeholder="Harga (angka)">
+
+      <label>URL Gambar</label>
+      <input id="newMenuImage" class="form-control mb-3" placeholder="Link gambar (optional)">
+
+      <button class="btn btn-success w-100" onclick="saveMenu()">Simpan Menu</button>
+      <button class="btn btn-secondary w-100 mt-2" onclick="kembaliDariAddMenu()">Kembali</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="checkoutSection" style="display:none;">
+  <div class="checkout-container">
+    <div class="checkout-header">Checkout</div>
+
+    <div class="section">
+      <label>Nama Penerima</label>
+      <input id="name" class="form-control">
+      <label>Email</label>
+      <input id="Email" class="form-control">
+      <label>Alamat</label>
+      <textarea id="address" rows="3" class="form-control"></textarea>
+      <label>No. Telepon</label>
+      <input id="phone" class="form-control">
+    </div>
+
+    <div class="section">
+      <label>Produk</label>
+      <input id="product" class="form-control" readonly>
+      <label>Jumlah</label>
+      <input type="number" id="quantity" class="form-control" value="1" min="1" oninput="calculateTotal()">
+      <label>Harga per item</label>
+      <input id="price" class="form-control" readonly>
+    </div>
+
+    <div class="section">
+      <label>Metode Pembayaran</label>
+      <select id="payment" class="form-control">
+        <option value="">Pilih</option>
+        <option value="COD">COD</option>
+        <option value="Transfer Bank">Transfer Bank</option>
+        <option value="Dana">Dana</option>
+        <option value="Gopay">Gopay</option>
+        <option value="ShopeePay">ShopeePay</option>
+      </select>
+    </div>
+
+    <div class="summary">
+      <div><span>Subtotal</span><span id="subtotal">Rp0</span></div>
+      <div><span>Ongkir</span><span id="shipping">Rp0</span></div>
+      <div><strong>Total</strong><strong id="total">Rp0</strong></div>
+
+      <button class="btn btn-warning" onclick="calculateTotal()">Hitung Total</button>
+      <button class="btn btn-success mt-2" onclick="bayar()">Bayar Sekarang</button>
+      <button class="btn btn-secondary mt-2" onclick="goMenu()">Kembali</button>
+    </div>
+  </div>
+</section>
+
+<!-- INFORMASI PEMBAYARAN -->
+<section id="infoSection" style="display:none; padding:20px;">
+  <h1>Informasi Pembayaran</h1>
+
+  <table>
+    <tr><td><strong>Nama</strong></td><td id="infoNama"></td></tr>
+    <tr><td><strong>Email</strong></td><td id="infoEmail"></td></tr>
+    <tr><td><strong>Alamat</strong></td><td id="infoAlamat"></td></tr>
+    <tr><td><strong>No. Telepon</strong></td><td id="infoTelepon"></td></tr>
+    <tr><td><strong>Metode Pembayaran</strong></td><td id="infoPembayaran"></td></tr>
+    <tr><td><strong>Produk</strong></td><td id="infoProduk"></td></tr>
+    <tr><td><strong>Subtotal</strong></td><td id="infoSubtotal"></td></tr>
+    <tr><td><strong>Ongkir</strong></td><td id="infoOngkir"></td></tr>
+    <tr><td><strong>Total</strong></td><td id="infoTotal"></td></tr>
+  </table>
+
+  <div class="status">Menunggu Pembayaran</div>
+
+  <button class="btn-custom" onclick="goMenu()">Kembali ke Menu</button>
+</section>
+
+<!-- ============ SCRIPTS (letakkan di paling bawah) ============ -->
+<script>
+/* -------------------------
+   Section elements (single source)
+   ------------------------- */
+const menuSection = document.getElementById("menuSection");
+const addMenuSection = document.getElementById("addMenuSection");
+const checkoutSection = document.getElementById("checkoutSection");
+const infoSection = document.getElementById("infoSection");
+const berandaSection = document.getElementById("berandaSection");
+
+/* -------------------------
+   Utility: hide all sections
+   ------------------------- */
+function hideAll() {
+  const sections = [loginSection, registerSection, berandaSection, menuSection, addMenuSection, checkoutSection, infoSection];
+  sections.forEach(s => { if(s) s.style.display = "none"; });
+}
+
+/* -------------------------
+   Auth & Navigation
+   ------------------------- */
+if(localStorage.getItem('loggedInUser')){
+  hideAll();
+  berandaSection.style.display = 'block';
+} else {
+  hideAll();
+  loginSection.style.display = 'block';
+}
+
+function showRegister(){ hideAll(); registerSection.style.display='block'; }
+function showLogin(){ hideAll(); loginSection.style.display='block'; }
+
+function register(){
+  const username = registerUsername.value.trim();
+  const email = registerEmail.value.trim();
+  const password = registerPassword.value;
+  if(!username || !email || !password){ alert('Isi semua data!'); return; }
+  let user = { username, email, password };
+  localStorage.setItem('user', JSON.stringify(user));
+  alert('Akun dibuat! Silakan login.');
+  showLogin();
+}
+
+function login(){
+  const saved = JSON.parse(localStorage.getItem('user') || 'null');
+  if(!saved){ alert('Belum ada akun. Silakan daftar.'); return; }
+  if(saved.username === loginUsername.value && saved.password === loginPassword.value){
+    localStorage.setItem('loggedInUser', saved.username);
+    hideAll();
+    berandaSection.style.display = 'block';
+  } else alert('Username atau password salah.');
+}
+
+function logout(){
+  localStorage.removeItem('loggedInUser');
+  hideAll();
+  loginSection.style.display = 'block';
+}
+
+/* -------------------------
+   Menus (default + extra)
+   ------------------------- */
+// default menus (mutable so delete works for default)
+let defaultMenus = [
+  {nama:'Martabak Mini',harga:3000,gambar:"https://vui.unsplash.com/resize?height=256&quality=60&type=auto&url=https%3A%2F%2Fsearched-images.s3.us-west-2.amazonaws.com%2Fdd61fa5f-96d8-4ce2-b4c0-e8b97bcd5bdb%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Credential%3DAKIAQ4GRIA4QQ7L7GEOH%252F20251128%252Fus-west-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20251128T021923Z%26X-Amz-Expires%3D86400%26X-Amz-SignedHeaders%3Dhost%26X-Amz-Signature%3De87f219ad8ad8212a1815cac4c5df085870cd76777d6b8a62a5b1c5cae13a951&sign=pMAljYyJanPs3AvekrlHkG718P1Jvfl-SPaTI5gWxIM"},
+  {nama:'Pisang Coklat',harga:3000,gambar:"https://vui.unsplash.com/resize?height=256&quality=60&type=auto&url=https%3A%2F%2Fsearched-images.s3.us-west-2.amazonaws.com%2F5b1ce33b-b5cf-446f-b76a-90a0f5b6a9f3%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Credential%3DAKIAQ4GRIA4QQ7L7GEOH%252F20251128%252Fus-west-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20251128T022020Z%26X-Amz-Expires%3D86400%26X-Amz-SignedHeaders%3Dhost%26X-Amz-Signature%3D7126576feb0d13456c2769f0af5455d243b86e5040ad1e17957c9e2b4d47a0eb&sign=O18lRu8_Kq7lDd_kn-QXG9kXtJrsuV83tlDuV8ntli4"},
+  {nama:'Sosis Bakar',harga:8000,gambar:"https://vui.unsplash.com/resize?height=256&quality=60&type=auto&url=https%3A%2F%2Fsearched-images.s3.us-west-2.amazonaws.com%2F1e866744-7ce6-4bce-84c0-3c00dbac9fe3%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Credential%3DAKIAQ4GRIA4QQ7L7GEOH%252F20251128%252Fus-west-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20251128T022102Z%26X-Amz-Expires%3D86400%26X-Amz-SignedHeaders%3Dhost%26X-Amz-Signature%3D87d1ca79211895be49bd666d597b694bc16fe56d28567dbd41589977e9e91fac&sign=1aB3TwbmCpbcqiyQIlX68Bsyd0cgQL7lAS6sD7A-yQ0"},
+  {nama:'Kebab Mini',harga:10000,gambar:"https://vui.unsplash.com/resize?height=256&quality=60&type=auto&url=https%3A%2F%2Fsearched-images.s3.us-west-2.amazonaws.com%2F2a1f4376-abeb-475d-afdd-4be4e78057f6%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Credential%3DAKIAQ4GRIA4QQ7L7GEOH%252F20251128%252Fus-west-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20251128T022140Z%26X-Amz-Expires%3D86400%26X-Amz-SignedHeaders%3Dhost%26X-Amz-Signature%3D8d7d314a3bfbfa2cfad70433fb74ea60b06de28f414d08b262f3681be3327878&sign=wi4_yvsVqzf9dijzF0DH4I-Tom2L5Q897ThKoPdI5HA"},
+  {nama:'Roti Bakar',harga:12000,gambar:"https://vui.unsplash.com/resize?height=256&quality=60&type=auto&url=https%3A%2F%2Fsearched-images.s3.us-west-2.amazonaws.com%2F09007b21-5d70-4d51-8102-0caefae66d2a%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Credential%3DAKIAQ4GRIA4QQ7L7GEOH%252F20251128%252Fus-west-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20251128T022230Z%26X-Amz-Expires%3D86400%26X-Amz-SignedHeaders%3Dhost%26X-Amz-Signature%3D89d745734dbbd23e8fa6fa89b0b30eb045d148455cf71f8ce7cb4e7a2730a72a&sign=pM_OGkIz-cTljwZc7sjl276g4we6qvFc5RmSf7t7SMQ"}
+];
+
+const menuContainer = document.getElementById('menuContainer');
+
+function getExtraMenus(){ return JSON.parse(localStorage.getItem('extraMenus') || '[]'); }
+
+function renderMenu(){
+  menuContainer.innerHTML = ''; // clear
+
+  // render default menus
+  defaultMenus.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    div.innerHTML = `
+      <img src="${m.gambar}" alt="${m.nama}">
+      <h3>${m.nama}</h3>
+      <p>Rp ${item.harga.toLocaleString("id-ID")}</p>
+      <button class='btn-beli' onclick="beliProduk('${m.nama}', ${m.harga})">BELI</button>
+      <button class='btn btn-danger mt-2' onclick="deleteMenu(${i}, false)">Hapus</button>
+    `;
+    menuContainer.appendChild(div);
+  });
+
+  // render extra menus stored in localStorage
+  const extra = getExtraMenus();
+  extra.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    div.innerHTML = `
+      <img src="${m.gambar}" alt="${m.nama}">
+      <h3>${m.nama}</h3>
+      <p>Rp${m.harga.toLocaleString('id-ID')}</p>
+      <button class='btn-beli' onclick="beliProduk('${m.nama}', ${m.harga})">BELI</button>
+      <button class='btn btn-danger mt-2' onclick="deleteMenu(${i}, true)">Hapus</button>
+    `;
+    menuContainer.appendChild(div);
+  });
+}
+
+/* -------------------------
+   Navigation helpers for menu/add/checkout/info
+   ------------------------- */
+function goMenu(){
+  hideAll();
+  menuSection.style.display = 'block';
+  renderMenu();
+}
+
+function goBeranda(){
+  hideAll();
+  berandaSection.style.display = 'block';
+}
+
+function goAddMenu(){
+  hideAll();
+  addMenuSection.style.display = 'block';
+}
+
+function kembaliDariAddMenu(){
+  goMenu();
+}
+
+/* -------------------------
+   Add / Save / Delete menu
+   ------------------------- */
+function saveMenu(){
+  const name = (newMenuName.value || '').trim();
+  const price = Number(newMenuPrice.value || 0);
+  const image = (newMenuImage.value || '').trim() || "https://via.placeholder.com/400x300?text=No+Image";
+
+  if(!name || !price){ alert('Nama dan harga wajib diisi!'); return; }
+
+  const saved = getExtraMenus();
+  saved.push({ nama: name, harga: price, gambar: image });
+  localStorage.setItem('extraMenus', JSON.stringify(saved));
+
+  newMenuName.value = '';
+  newMenuPrice.value = '';
+  newMenuImage.value = '';
+
+  alert('Menu berhasil ditambahkan!');
+  goMenu();
+}
+
+/* index is for defaultMenus when isExtra=false, otherwise index refers to extra array */
+function deleteMenu(index, isExtra = false){
+  if(isExtra){
+    const extra = getExtraMenus();
+    if(index >=0 && index < extra.length){
+      extra.splice(index,1);
+      localStorage.setItem('extraMenus', JSON.stringify(extra));
+    }
+  } else {
+    if(index >=0 && index < defaultMenus.length){
+      defaultMenus.splice(index,1);
+    }
+  }
+  renderMenu();
+}
+
+/* -------------------------
+   Beli / Checkout / Calculate / Bayar
+   ------------------------- */
+function beliProduk(nama, harga){
+  hideAll();
+  checkoutSection.style.display = 'block';
+
+  product.value = nama;
+  price.value = harga;
+  quantity.value = 1;
+  calculateTotal();
+}
+
+function calculateTotal(){
+  const qty = Number(document.getElementById('quantity').value) || 0;
+  const pr = Number(document.getElementById('price').value) || 0;
+  const subtotal = qty * pr;
+  const shipping = subtotal > 0 ? 3000 : 0;
+  const total = subtotal + shipping;
+
+  document.getElementById('subtotal').textContent = 'Rp' + subtotal.toLocaleString('id-ID');
+  document.getElementById('shipping').textContent = 'Rp' + shipping.toLocaleString('id-ID');
+  document.getElementById('total').textContent = 'Rp' + total.toLocaleString('id-ID');
+}
+
+function bayar(){
+  const nameVal = (document.getElementById('name').value || '').trim();
+  const emailVal = (document.getElementById('Email').value || '').trim();
+  const addressVal = (document.getElementById('address').value || '').trim();
+  const phoneVal = (document.getElementById('phone').value || '').trim();
+  const paymentVal = (document.getElementById('payment').value || '');
+  const productVal = (document.getElementById('product').value || '');
+  const qtyVal = Number(document.getElementById('quantity').value) || 0;
+  const priceVal = Number(document.getElementById('price').value) || 0;
+
+  if(!nameVal || !emailVal || !addressVal || !phoneVal || !paymentVal){
+    alert('⚠️ Harap isi semua data!');
+    return;
+  }
+
+  const subtotal = qtyVal * priceVal;
+  const shipping = subtotal > 0 ? 3000 : 0;
+  const total = subtotal + shipping;
+
+  const orderData = { name: nameVal, email: emailVal, address: addressVal, phone: phoneVal, payment: paymentVal, product: productVal, qty: qtyVal, price: priceVal, subtotal, shipping, total };
+  localStorage.setItem('orderData', JSON.stringify(orderData));
+
+  hideAll();
+  infoSection.style.display = 'block';
+  tampilkanInformasi();
+}
+
+/* -------------------------
+   Tampilkan informasi pesanan
+   ------------------------- */
+function tampilkanInformasi(){
+  const data = JSON.parse(localStorage.getItem('orderData') || 'null');
+  if(!data) return;
+
+  document.getElementById('infoNama').textContent = data.name;
+  document.getElementById('infoEmail').textContent = data.email;
+  document.getElementById('infoAlamat').textContent = data.address;
+  document.getElementById('infoTelepon').textContent = data.phone;
+  document.getElementById('infoPembayaran').textContent = data.payment;
+  document.getElementById('infoProduk').textContent = data.qty + ' x ' + data.product + ' (Rp' + data.price.toLocaleString('id-ID') + ')';
+  document.getElementById('infoSubtotal').textContent = 'Rp' + data.subtotal.toLocaleString('id-ID');
+  document.getElementById('infoOngkir').textContent = 'Rp' + data.shipping.toLocaleString('id-ID');
+  document.getElementById('infoTotal').textContent = 'Rp' + data.total.toLocaleString('id-ID');
+}
+
+/* -------------------------
+   Initialize (display)
+   ------------------------- */
+renderMenu();
+</script>
+
+</body>
+</html>
